@@ -56,7 +56,7 @@ export async function signOut() {
   await supabase.auth.signOut();
 
   revalidatePath("/", "layout");
-  redirect("/auth/login");
+  redirect("/");
 }
 
 export async function createBoard(formData: FormData) {
