@@ -144,3 +144,58 @@ export async function createColumn(formData: FormData) {
   revalidatePath(`/boards/${boardId}`);
   redirect(`/boards/${boardId}`);
 }
+
+export async function createCard(formData: FormData) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/auth/login");
+  }
+
+  const boardId = String(formData.get("boardId") ?? "");
+  const columnId = String(formData.get("columnId") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+
+  if (!boardId || !columnId) {
+    redirect("/dashboard?error=Board veya kolon bulunamadı");
+  }
+
+  if (!title) {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent("Kart başlığı zorunludur")}`);
+  }
+
+  const { data: existingCards, error: cardsError } = await supabase
+    .from("cards")
+    .select("position")
+    .eq("board_id", boardId)
+    .eq("column_id", columnId)
+    .order("position", { ascending: false })
+    .limit(1);
+
+  if (cardsError) {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent(cardsError.message)}`);
+  }
+
+  const nextPosition =
+    existingCards && existingCards.length > 0
+      ? existingCards[0].position + 1000
+      : 1000;
+
+  const { error } = await supabase.from("cards").insert({
+    board_id: boardId,
+    column_id: columnId,
+    title,
+    position: nextPosition,
+  });
+
+  if (error) {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent(error.message)}`);
+  }
+
+  revalidatePath(`/boards/${boardId}`);
+  redirect(`/boards/${boardId}`);
+}
