@@ -21,7 +21,12 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { createCard, createColumn, updateCardPositions } from "@/app/actions/auth";
+import {
+  createCard,
+  createColumn,
+  updateCardDetails,
+  updateCardPositions,
+} from "@/app/actions/auth";
 
 type Board = {
   id: string;
@@ -88,7 +93,13 @@ function findColumnIdByCardId(groupedCards: Record<string, Card[]>, cardId: stri
   );
 }
 
-function SortableCard({ card }: { card: Card }) {
+function SortableCard({
+  card,
+  onEdit,
+}: {
+  card: Card;
+  onEdit: (card: Card) => void;
+}) {
   const {
     attributes,
     listeners,
@@ -137,6 +148,15 @@ function SortableCard({ card }: { card: Card }) {
           ) : null}
 
           <p className="mt-3 text-xs text-slate-600">Position: {card.position}</p>
+
+          <button
+            type="button"
+            onClick={() => onEdit(card)}
+            className="mt-3 rounded-lg border border-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-blue-500 hover:text-blue-300"
+            >
+            Düzenle
+            </button>
+
         </div>
       </div>
     </article>
@@ -170,12 +190,96 @@ function DroppableColumn({
   );
 }
 
-export function KanbanBoard({ board, columns, cards, error }: KanbanBoardProps) {
-  const [groupedCards, setGroupedCards] = useState(() =>
-    groupCardsByColumn(columns, cards),
+function EditCardModal({
+  boardId,
+  card,
+  onClose,
+}: {
+  boardId: string;
+  card: Card;
+  onClose: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+      <div className="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold text-white">Kartı düzenle</h2>
+            <p className="mt-1 text-sm text-slate-400">
+              Kart başlığını ve açıklamasını güncelle.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 transition hover:bg-slate-800"
+          >
+            Kapat
+          </button>
+        </div>
+
+        <form action={updateCardDetails} className="mt-6 space-y-4">
+          <input type="hidden" name="boardId" value={boardId} />
+          <input type="hidden" name="cardId" value={card.id} />
+
+          <div>
+            <label htmlFor="edit-card-title" className="text-sm font-medium text-slate-200">
+              Başlık
+            </label>
+            <input
+              id="edit-card-title"
+              name="title"
+              type="text"
+              required
+              defaultValue={card.title}
+              className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="edit-card-description" className="text-sm font-medium text-slate-200">
+              Açıklama
+            </label>
+            <textarea
+              id="edit-card-description"
+              name="description"
+              rows={5}
+              defaultValue={card.description}
+              className="mt-2 w-full resize-none rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none transition focus:border-blue-500"
+              placeholder="Kart açıklaması"
+            />
+          </div>
+
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800"
+            >
+              Vazgeç
+            </button>
+
+            <button
+              type="submit"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500"
+            >
+              Kaydet
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
-  const [activeCard, setActiveCard] = useState<Card | null>(null);
-  const [isPending, startTransition] = useTransition();
+}
+
+export function KanbanBoard({ board, columns, cards, error }: KanbanBoardProps) {
+    const [groupedCards, setGroupedCards] = useState(() =>
+        groupCardsByColumn(columns, cards),
+    );
+    const [activeCard, setActiveCard] = useState<Card | null>(null);
+    const [editingCard, setEditingCard] = useState<Card | null>(null);
+    const [isPending, startTransition] = useTransition();
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -442,7 +546,7 @@ export function KanbanBoard({ board, columns, cards, error }: KanbanBoardProps) 
                       >
                         <div className="mt-4 min-h-24 space-y-3 rounded-xl">
                           {columnCards.map((card) => (
-                            <SortableCard key={card.id} card={card} />
+                            <SortableCard key={card.id} card={card} onEdit={setEditingCard} />
                           ))}
 
                           {columnCards.length === 0 ? (
@@ -500,6 +604,14 @@ export function KanbanBoard({ board, columns, cards, error }: KanbanBoardProps) 
           )}
         </div>
       </section>
+
+      {editingCard ? (
+        <EditCardModal
+            boardId={board.id}
+            card={editingCard}
+            onClose={() => setEditingCard(null)}
+        />
+        ) : null}
     </main>
   );
 }

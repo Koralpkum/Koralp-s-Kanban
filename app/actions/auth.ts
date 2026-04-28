@@ -247,3 +247,44 @@ export async function updateCardPositions(formData: FormData) {
 
   revalidatePath(`/boards/${boardId}`);
 }
+
+export async function updateCardDetails(formData: FormData) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/auth/login");
+  }
+
+  const boardId = String(formData.get("boardId") ?? "");
+  const cardId = String(formData.get("cardId") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+
+  if (!boardId || !cardId) {
+    redirect("/dashboard?error=Kart bulunamadı");
+  }
+
+  if (!title) {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent("Kart başlığı zorunludur")}`);
+  }
+
+  const { error } = await supabase
+    .from("cards")
+    .update({
+      title,
+      description,
+    })
+    .eq("id", cardId)
+    .eq("board_id", boardId);
+
+  if (error) {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent(error.message)}`);
+  }
+
+  revalidatePath(`/boards/${boardId}`);
+  redirect(`/boards/${boardId}`);
+}
