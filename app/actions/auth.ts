@@ -288,3 +288,67 @@ export async function updateCardDetails(formData: FormData) {
   revalidatePath(`/boards/${boardId}`);
   redirect(`/boards/${boardId}`);
 }
+
+export async function deleteCard(formData: FormData) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/auth/login");
+  }
+
+  const boardId = String(formData.get("boardId") ?? "");
+  const cardId = String(formData.get("cardId") ?? "");
+
+  if (!boardId || !cardId) {
+    redirect("/dashboard?error=Kart bulunamadı");
+  }
+
+  const { error } = await supabase
+    .from("cards")
+    .delete()
+    .eq("id", cardId)
+    .eq("board_id", boardId);
+
+  if (error) {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent(error.message)}`);
+  }
+
+  revalidatePath(`/boards/${boardId}`);
+  redirect(`/boards/${boardId}`);
+}
+
+export async function deleteColumn(formData: FormData) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/auth/login");
+  }
+
+  const boardId = String(formData.get("boardId") ?? "");
+  const columnId = String(formData.get("columnId") ?? "");
+
+  if (!boardId || !columnId) {
+    redirect("/dashboard?error=Kolon bulunamadı");
+  }
+
+  const { error } = await supabase
+    .from("columns")
+    .delete()
+    .eq("id", columnId)
+    .eq("board_id", boardId);
+
+  if (error) {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent(error.message)}`);
+  }
+
+  revalidatePath(`/boards/${boardId}`);
+  redirect(`/boards/${boardId}`);
+}

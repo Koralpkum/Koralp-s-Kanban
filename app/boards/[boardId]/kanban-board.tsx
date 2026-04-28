@@ -24,6 +24,8 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   createCard,
   createColumn,
+  deleteCard,
+  deleteColumn,
   updateCardDetails,
   updateCardPositions,
 } from "@/app/actions/auth";
@@ -94,9 +96,11 @@ function findColumnIdByCardId(groupedCards: Record<string, Card[]>, cardId: stri
 }
 
 function SortableCard({
+  boardId,
   card,
   onEdit,
 }: {
+  boardId: string;
   card: Card;
   onEdit: (card: Card) => void;
 }) {
@@ -149,14 +153,28 @@ function SortableCard({
 
           <p className="mt-3 text-xs text-slate-600">Position: {card.position}</p>
 
-          <button
-            type="button"
-            onClick={() => onEdit(card)}
-            className="mt-3 rounded-lg border border-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-blue-500 hover:text-blue-300"
+          <div className="mt-3 flex gap-2">
+
+            <button
+              type="button"
+              onClick={() => onEdit(card)}
+              className="rounded-lg border border-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-blue-500 hover:text-blue-300"
             >
-            Düzenle
+              Düzenle
             </button>
 
+            <form action={deleteCard}>
+              <input type="hidden" name="boardId" value={boardId} />
+              <input type="hidden" name="cardId" value={card.id} />
+
+              <button
+                type="submit"
+                className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs font-medium text-red-300 transition hover:border-red-400 hover:bg-red-500/10"
+              >
+                Sil
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </article>
@@ -536,11 +554,24 @@ export function KanbanBoard({ board, columns, cards, error }: KanbanBoardProps) 
 
                   return (
                     <DroppableColumn key={column.id} column={column}>
-                      <div className="flex items-center justify-between gap-3">
-                        <h2 className="font-semibold text-slate-100">{column.title}</h2>
-                        <span className="rounded-full bg-slate-800 px-2 py-1 text-xs text-slate-400">
-                          {columnCards.length}
-                        </span>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h2 className="font-semibold text-slate-100">{column.title}</h2>
+                          <p className="mt-1 text-xs text-slate-500">{columnCards.length} kart</p>
+                        </div>
+
+                        <form action={deleteColumn}>
+                          <input type="hidden" name="boardId" value={board.id} />
+                          <input type="hidden" name="columnId" value={column.id} />
+
+                          <button
+                            type="submit"
+                            className="rounded-lg border border-red-500/30 px-2 py-1 text-xs font-medium text-red-300 transition hover:border-red-400 hover:bg-red-500/10"
+                            title="Kolonu sil"
+                          >
+                            Sil
+                          </button>
+                        </form>
                       </div>
 
                       <SortableContext
@@ -550,7 +581,12 @@ export function KanbanBoard({ board, columns, cards, error }: KanbanBoardProps) 
                       >
                         <div className="mt-4 min-h-24 space-y-3 rounded-xl">
                           {columnCards.map((card) => (
-                            <SortableCard key={card.id} card={card} onEdit={setEditingCard} />
+                            <SortableCard
+                              key={card.id}
+                              boardId={board.id}
+                              card={card}
+                              onEdit={setEditingCard}
+                            />
                           ))}
 
                           {columnCards.length === 0 ? (
