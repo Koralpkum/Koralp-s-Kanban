@@ -31,7 +31,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       <header className="border-b border-slate-800 bg-slate-900/80">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div>
-            <h1 className="text-xl font-bold">TaskFlow</h1>
+            <h1 className="text-xl font-bold">Hoş geldin</h1>
             <p className="text-sm text-slate-400">{user.email}</p>
           </div>
 

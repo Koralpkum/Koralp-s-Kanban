@@ -8,7 +8,7 @@ export default function HomePage() {
           Kanban Project Management
         </p>
 
-        <h1 className="text-5xl font-bold tracking-tight">TaskFlow</h1>
+        <h1 className="text-5xl font-bold tracking-tight">Koralp's Kanban</h1>
 
         <p className="mt-5 text-lg text-slate-300">
           Küçük ekipler için sade, hızlı ve sürükle-bırak destekli görev yönetim tahtası.
