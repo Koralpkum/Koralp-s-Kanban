@@ -199,3 +199,51 @@ export async function createCard(formData: FormData) {
   revalidatePath(`/boards/${boardId}`);
   redirect(`/boards/${boardId}`);
 }
+
+export async function updateCardPositions(formData: FormData) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/auth/login");
+  }
+
+  const boardId = String(formData.get("boardId") ?? "");
+  const cardsJson = String(formData.get("cards") ?? "[]");
+
+  if (!boardId) {
+    redirect("/dashboard?error=Board bulunamadı");
+  }
+
+  let cardsToUpdate: Array<{
+    id: string;
+    column_id: string;
+    position: number;
+  }> = [];
+
+  try {
+    cardsToUpdate = JSON.parse(cardsJson);
+  } catch {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent("Kart sıralaması okunamadı")}`);
+  }
+
+  for (const card of cardsToUpdate) {
+    const { error } = await supabase
+      .from("cards")
+      .update({
+        column_id: card.column_id,
+        position: card.position,
+      })
+      .eq("id", card.id)
+      .eq("board_id", boardId);
+
+    if (error) {
+      redirect(`/boards/${boardId}?error=${encodeURIComponent(error.message)}`);
+    }
+  }
+
+  revalidatePath(`/boards/${boardId}`);
+}
