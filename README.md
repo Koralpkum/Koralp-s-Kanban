@@ -4,7 +4,7 @@ TaskFlow is a Trello-like Kanban project management web application built for sm
 
 ## Live Demo
 
-https://koralp-s-kanban-kkv1s2akj-koralpkum-s-projects.vercel.app
+https://koralp-s-kanban.vercel.app
 
 ## GitHub Repository
 
