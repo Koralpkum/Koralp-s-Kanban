@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   closestCorners,
   DndContext,
@@ -95,6 +95,82 @@ function findColumnIdByCardId(groupedCards: Record<string, Card[]>, cardId: stri
   );
 }
 
+function DeleteCardForm({
+  boardId,
+  cardId,
+}: {
+  boardId: string;
+  cardId: string;
+}) {
+  const formRef = useRef<HTMLFormElement>(null);
+
+  function handleDelete() {
+    const confirmed = window.confirm(
+      "Bu kartı silmek istediğine emin misin? Bu işlem geri alınamaz.",
+    );
+
+    if (confirmed) {
+      formRef.current?.requestSubmit();
+    }
+  }
+
+  return (
+    <form ref={formRef} action={deleteCard}>
+      <input type="hidden" name="boardId" value={boardId} />
+      <input type="hidden" name="cardId" value={cardId} />
+
+      <button
+        type="button"
+        onClick={handleDelete}
+        className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs font-medium text-red-300 transition hover:border-red-400 hover:bg-red-500/10"
+      >
+        Sil
+      </button>
+    </form>
+  );
+}
+
+function DeleteColumnForm({
+  boardId,
+  columnId,
+  cardCount,
+}: {
+  boardId: string;
+  columnId: string;
+  cardCount: number;
+}) {
+  const formRef = useRef<HTMLFormElement>(null);
+
+  function handleDelete() {
+    const message =
+      cardCount > 0
+        ? `Bu kolonu ve içindeki ${cardCount} kartı silmek istediğine emin misin? Bu işlem geri alınamaz.`
+        : "Bu kolonu silmek istediğine emin misin? Bu işlem geri alınamaz.";
+
+    const confirmed = window.confirm(message);
+
+    if (confirmed) {
+      formRef.current?.requestSubmit();
+    }
+  }
+
+  return (
+    <form ref={formRef} action={deleteColumn}>
+      <input type="hidden" name="boardId" value={boardId} />
+      <input type="hidden" name="columnId" value={columnId} />
+
+      <button
+        type="button"
+        onClick={handleDelete}
+        className="rounded-lg border border-red-500/30 px-2 py-1 text-xs font-medium text-red-300 transition hover:border-red-400 hover:bg-red-500/10"
+        title="Kolonu sil"
+      >
+        Sil
+      </button>
+    </form>
+  );
+}
+
 function SortableCard({
   boardId,
   card,
@@ -163,17 +239,7 @@ function SortableCard({
               Düzenle
             </button>
 
-            <form action={deleteCard}>
-              <input type="hidden" name="boardId" value={boardId} />
-              <input type="hidden" name="cardId" value={card.id} />
-
-              <button
-                type="submit"
-                className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs font-medium text-red-300 transition hover:border-red-400 hover:bg-red-500/10"
-              >
-                Sil
-              </button>
-            </form>
+            <DeleteCardForm boardId={boardId} cardId={card.id} />
           </div>
         </div>
       </div>
@@ -560,18 +626,11 @@ export function KanbanBoard({ board, columns, cards, error }: KanbanBoardProps) 
                           <p className="mt-1 text-xs text-slate-500">{columnCards.length} kart</p>
                         </div>
 
-                        <form action={deleteColumn}>
-                          <input type="hidden" name="boardId" value={board.id} />
-                          <input type="hidden" name="columnId" value={column.id} />
-
-                          <button
-                            type="submit"
-                            className="rounded-lg border border-red-500/30 px-2 py-1 text-xs font-medium text-red-300 transition hover:border-red-400 hover:bg-red-500/10"
-                            title="Kolonu sil"
-                          >
-                            Sil
-                          </button>
-                        </form>
+                        <DeleteColumnForm
+                          boardId={board.id}
+                          columnId={column.id}
+                          cardCount={columnCards.length}
+                        />
                       </div>
 
                       <SortableContext
