@@ -92,3 +92,55 @@ export async function createBoard(formData: FormData) {
   revalidatePath("/dashboard");
   redirect(`/boards/${data.id}`);
 }
+
+export async function createColumn(formData: FormData) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/auth/login");
+  }
+
+  const boardId = String(formData.get("boardId") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+
+  if (!boardId) {
+    redirect("/dashboard?error=Board bulunamadı");
+  }
+
+  if (!title) {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent("Kolon başlığı zorunludur")}`);
+  }
+
+  const { data: existingColumns, error: columnsError } = await supabase
+    .from("columns")
+    .select("position")
+    .eq("board_id", boardId)
+    .order("position", { ascending: false })
+    .limit(1);
+
+  if (columnsError) {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent(columnsError.message)}`);
+  }
+
+  const nextPosition =
+    existingColumns && existingColumns.length > 0
+      ? existingColumns[0].position + 1000
+      : 1000;
+
+  const { error } = await supabase.from("columns").insert({
+    board_id: boardId,
+    title,
+    position: nextPosition,
+  });
+
+  if (error) {
+    redirect(`/boards/${boardId}?error=${encodeURIComponent(error.message)}`);
+  }
+
+  revalidatePath(`/boards/${boardId}`);
+  redirect(`/boards/${boardId}`);
+}
