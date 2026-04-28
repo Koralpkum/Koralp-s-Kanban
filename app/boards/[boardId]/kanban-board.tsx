@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   closestCorners,
   DndContext,
@@ -275,11 +275,15 @@ function EditCardModal({
 
 export function KanbanBoard({ board, columns, cards, error }: KanbanBoardProps) {
     const [groupedCards, setGroupedCards] = useState(() =>
-        groupCardsByColumn(columns, cards),
+      groupCardsByColumn(columns, cards),
     );
     const [activeCard, setActiveCard] = useState<Card | null>(null);
     const [editingCard, setEditingCard] = useState<Card | null>(null);
     const [isPending, startTransition] = useTransition();
+
+    useEffect(() => {
+      setGroupedCards(groupCardsByColumn(columns, cards));
+    }, [columns, cards]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {

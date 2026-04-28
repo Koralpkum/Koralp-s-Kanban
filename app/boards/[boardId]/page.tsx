@@ -49,6 +49,7 @@ export default async function BoardPage({ params, searchParams }: BoardPageProps
 
   return (
     <KanbanBoard
+      key={board.id}
       board={board}
       columns={columns ?? []}
       cards={cards ?? []}
