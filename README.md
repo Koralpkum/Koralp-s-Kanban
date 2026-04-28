@@ -29,6 +29,9 @@ Repository URL will be added after pushing the project to GitHub.
 - Column creation and listing
 - Card creation and listing
 - Card title and description editing
+- Card deletion with confirmation dialog
+- Column deletion with confirmation dialog
+- Automatic card cleanup when a column is deleted
 - Drag-and-drop card sorting inside the same column
 - Drag-and-drop card movement between columns
 - Dropping cards into empty columns
@@ -44,6 +47,7 @@ Implemented:
 
 - Authentication
 - Board, column and card management
+- Card and column deletion with confirmation dialogs
 - Drag-and-drop card movement
 - Persistent ordering
 - Card detail editing
@@ -322,6 +326,7 @@ Deployment steps:
 ## Known Tradeoffs
 
 - Column drag-and-drop is not implemented in the MVP.
+- Board deletion is not implemented in the MVP.
 - Real-time collaboration is not implemented.
 - Card labels, due dates and assignees are not included.
 - Ordering uses integer normalization instead of LexoRank or fractional indexing.
