@@ -134,7 +134,7 @@ function SortableCard({
             suppressHydrationWarning
             {...attributes}
             {...listeners}
-            className="mt-0.5 cursor-grab rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-xs text-slate-400 active:cursor-grabbing"
+            className="mt-0.5 touch-none cursor-grab rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-300 transition hover:border-blue-500 hover:text-blue-300 active:cursor-grabbing"
             aria-label={`${card.title} kartını sürükle`}
         >
             ⋮⋮
@@ -556,6 +556,10 @@ export function KanbanBoard({ board, columns, cards, error }: KanbanBoardProps) 
                           ) : null}
                         </div>
                       </SortableContext>
+
+                      <p className="mt-3 text-xs text-slate-500">
+                        Kartları ⋮⋮ tutamacından sürükleyerek taşıyabilirsin.
+                      </p>
 
                       <form action={createCard} className="mt-4 rounded-xl border border-slate-800 bg-slate-950 p-3">
                         <input type="hidden" name="boardId" value={board.id} />
