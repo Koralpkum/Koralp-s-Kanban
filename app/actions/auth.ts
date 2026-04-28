@@ -58,3 +58,37 @@ export async function signOut() {
   revalidatePath("/", "layout");
   redirect("/auth/login");
 }
+
+export async function createBoard(formData: FormData) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/auth/login");
+  }
+
+  const title = String(formData.get("title") ?? "").trim();
+
+  if (!title) {
+    redirect("/dashboard?error=Board başlığı zorunludur");
+  }
+
+  const { data, error } = await supabase
+    .from("boards")
+    .insert({
+      title,
+      owner_id: user.id,
+    })
+    .select("id")
+    .single();
+
+  if (error) {
+    redirect(`/dashboard?error=${encodeURIComponent(error.message)}`);
+  }
+
+  revalidatePath("/dashboard");
+  redirect(`/boards/${data.id}`);
+}
